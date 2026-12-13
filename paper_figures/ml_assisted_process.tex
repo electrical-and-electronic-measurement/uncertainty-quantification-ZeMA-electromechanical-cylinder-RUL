@@ -11,9 +11,9 @@
 %            their contributions; symbols as in Eqs. (combined_std_uncertainty)
 %            and (model_uncertainty_decomposition):
 %              u_c^2 = u_physical^2 + u_model^2,
-%              u_model^2 = u_training^2 + u_architecture^2 + u_calibration^2.
+%              u_model^2 = u_training^2 + u_architecture^2 + u_generalization^2.
 % Finite and non-representative training data has no term of its own (dashed
-% leaf): it acts through u_training and u_calibration.
+% leaf): it acts through u_training and u_generalization.
 %
 % Compiles with plain pdflatex to a tightly-cropped vector PDF.
 % Okabe-Ito colours: bluish green = measured quantities / physical-quantity
@@ -105,7 +105,7 @@
 \node[macroM, anchor=north] (M) at ($(root.south)+(40mm,-9mm)$)
   {\textbf{Measurement-model uncertainty}\enspace $\umodel$\\[0.5mm]
    {\footnotesize $\fhat$ is an inexact estimate of $f$\\[0.3mm]
-    \mbox{$\umodel^2 = u_{\mathrm{training}}^2 + u_{\mathrm{architecture}}^2 + u_{\mathrm{calibration}}^2$}}};
+    \mbox{$\umodel^2 = u_{\mathrm{training}}^2 + u_{\mathrm{architecture}}^2 + u_{\mathrm{generalization}}^2$}}};
 \draw[line] (root.south) -- ++(0,-4.5mm) coordinate (rj);
 \draw[line] (rj -| P.north) -- (rj -| M.north);
 \draw[line, -{Latex[length=1.8mm]}] (rj -| P.north) -- (P.north);
@@ -129,7 +129,7 @@
 \foreach \i/\txt/\note in {%
   1/{training-process variability}/{$u_{\mathrm{training}}$: seed ensemble, Type A},%
   2/{model and architecture selection}/{$u_{\mathrm{architecture}}$},%
-  3/{approximation and generalization effects}/{$u_{\mathrm{calibration}}$: reference values, validation}} {
+  3/{approximation and generalization effects}/{$u_{\mathrm{generalization}}$: reference values, validation}} {
   \ifnum\i=1 \coordinate (Mprev) at ($(Ms)+(4mm,-1mm)$); \else \coordinate (Mprev) at ($(M\the\numexpr\i-1\relax.south west)$); \fi
   \node[leafM, anchor=north west] (M\i) at ($(Mprev)+(0,-3mm)$)
     {\txt\\[-0.3mm]{\scriptsize\color{black!60}\note}};

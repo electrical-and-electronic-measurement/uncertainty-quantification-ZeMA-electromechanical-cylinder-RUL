@@ -70,7 +70,7 @@ noise. Even with the corrected budget, coverage at $k{=}2$ stays at
 estimates of the random part of Velocity and the plain-bearing accelerometer
 are data-based upper bounds (the residuals allow at most 0.03--0.06, against
 0.08--0.14 computed);
-$u_{\mathrm{calibration}}$ estimated on a validation set comes out 0.
+$u_{\mathrm{generalization}}$ estimated on a validation set comes out 0.
 \item \textbf{Split check} (budget report \S3.2). The random split leaves a
 neighbouring cycle ($k\pm1$) of 96\% of the test cycles in training. Holding
 out whole blocks of consecutive cycles raises RMSE by only 5--16\%
@@ -124,12 +124,12 @@ from training-process variability (model-related, evaluated statistically from t
 \S\ref{sec:model}), and $u_c=\sqrt{u_{\mathrm{physical}}^2+u_{\mathrm{training}}^2}$ is their quadrature
 combination (\S\ref{sec:propagation}) --- the paper's $u_c^2=u_{\mathrm{physical}}^2+u_{\mathrm{model}}^2$
 with $u_{\mathrm{model}}^2=u_{\mathrm{training}}^2$, since the architecture is held fixed and
-$u_{\mathrm{calibration}}$ is not considered --- which is what the $k{=}2$
+$u_{\mathrm{generalization}}$ is not considered --- which is what the $k{=}2$
 expanded-uncertainty coverage checks (\S\ref{sec:validation}) are built on.
 This holds for the original budget; the corrected budget
 (\texttt{case\_\allowbreak study\_\allowbreak A\_\allowbreak report\_\allowbreak budget.md}) uses
-$u_c^2=u_{\mathrm{rand}}^2+u_{\mathrm{training}}^2+u_{\mathrm{calibration}}^2$, with
-$u_{\mathrm{calibration}}$ estimated on a validation set.
+$u_c^2=u_{\mathrm{rand}}^2+u_{\mathrm{training}}^2+u_{\mathrm{generalization}}^2$, with
+$u_{\mathrm{generalization}}$ estimated on a validation set.
 $u_{\mathrm{physical}}$, $u_{\mathrm{training}}$, $u_c$ are per-test-cycle quantities, not single
 dataset-wide constants.
 
@@ -279,7 +279,7 @@ $u_{\mathrm{physical}}$ --- sensor input uncertainty (11 channels) & B & \texttt
 $u_{\mathrm{training}}$ --- training process variability & A & Std.\ dev.\ of predictions across a 10-seed ensemble (\S\ref{sec:model}) \\
 $u_{\mathrm{architecture}}$ --- architecture selection & --- & \textbf{Excluded}, held fixed at (128,64,32)/softplus --- not swept in this case study \\
 Generalization / distribution shift & B & Assessed via held-out coverage (\S\ref{sec:validation}); no separate budget line, since coverage did not indicate a missing source \\
-$u_{\mathrm{calibration}}$ --- measurement-model calibration & --- & \textbf{Not considered}: calibrating the RUL predictor is beyond the scope of this case study \\
+$u_{\mathrm{generalization}}$ --- model generalization & --- & \textbf{Not considered}: assessing the RUL predictor's generalization beyond the validation set is outside the scope of this case study \\
 Label (RUL definition) & --- & Negligible by construction (\S\ref{sec:data}) \\
 \bottomrule
 \end{tabular}
@@ -677,7 +677,7 @@ Dominated by $u_{\mathrm{physical}}$, itself dominated by the Pressure channel \
 
 \medskip\noindent\textbf{Update.} This is the original budget, with the full
 declared input uncertainty propagated as independent noise. The corrected
-budget (random/systematic split, $u_{\mathrm{calibration}}$ from validation, MC
+budget (random/systematic split, $u_{\mathrm{generalization}}$ from validation, MC
 combination) is in
 \texttt{case\_\allowbreak study\_\allowbreak A\_\allowbreak report\_\allowbreak budget.md}
 \S3; Section~5.1 of the paper reports it with the \texttt{datasheet} model.

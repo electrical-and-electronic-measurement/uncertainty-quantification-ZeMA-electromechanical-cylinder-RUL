@@ -1,6 +1,6 @@
 # GUM-based uncertainty evaluation of a neural-network RUL estimator on the ZeMA cylinder data set — code, per-cycle results and run logs
 
-Supplementary material for Sections 5–5.4 of the paper: E. Buchicchio and
+Supplementary material for Section 4 (4.1–4.4) of the paper: E. Buchicchio and
 P. Carbone, *GUM-Based Uncertainty Evaluation for Neural-Network Measurement Models: A Five-Phase Methodology Applied to Remaining-Useful-Life Estimation*, submitted to *Measurement Science and
 Technology*. (File names keep the prefix `case_study_A_` from an earlier
 draft of the paper.) This case study applies the
@@ -11,12 +11,9 @@ computed both analytically and via Monte Carlo.
 
 ## How to cite and licence
 
-Please cite both the paper above and this deposit (doi:10.5281/zenodo.24550383);
-citation metadata are in [CITATION.cff](CITATION.cff). Source code is released
-under the MIT License, all other content (reports, figures, results, logs)
-under CC BY 4.0; see [LICENSE](LICENSE). The ZeMA dataset (Dorst et al. 2021,
-doi:10.5281/zenodo.5185953, CC BY 4.0) is not redistributed: the scripts
-download it from Zenodo.
+Please cite both the paper above and this deposit (doi:10.5281/zenodo.24550382);
+Source code is released under the MIT License, all other content (reports, figures, results, logs) under CC BY 4.0; see [LICENSE](LICENSE). 
+The ZeMA dataset (Dorst et al. 2021, doi:10.5281/zenodo.5185953, CC BY 4.0) is not redistributed: the scripts download it from Zenodo.
 
 All figures are original.
 
@@ -48,10 +45,10 @@ model's prediction by combining:
 - **`u_training`** — training-process variability, estimated statistically as the
   spread across a 10-seed model ensemble (initialization only: training is
   full-batch);
-- **`u_calibration`** — any residual variance not explained by the two terms
+- **`u_generalization`** — any residual variance not explained by the two terms
   above, estimated on a validation set (corrected budget only; 0 in every run);
 
-combined in quadrature, `u_c = sqrt(u_physical² + u_training² + u_calibration²)`, and validated against
+combined in quadrature, `u_c = sqrt(u_physical² + u_training² + u_generalization²)`, and validated against
 empirical coverage of the resulting `±k·u_c` interval.
 
 **Original budget (first run).** LPU and Monte Carlo disagree by a median
@@ -86,7 +83,7 @@ acceleration), and a systematic error common to all cycles cancels exactly in
 the z-score normalization when the same instrument is used for training and
 inference. Splitting `u` into random and systematic parts (a choice of input covariance
 consistent with GUM 3.4.3, 5.2.4, F.1.2.3–F.1.2.4 and E.3.6; see
-`case_study_A_report_budget.md` §2.1.1), propagating only the random part, adding a validation-based `u_calibration` and combining with Monte Carlo
+`case_study_A_report_budget.md` §2.1.1), propagating only the random part, adding a validation-based `u_generalization` and combining with Monte Carlo
 gives `u_c ≈ 0.11–0.14` instead of ≈0.98. LPU and MC then agree within 4–7%,
 and `u_c` is 2.3–2.9× the mean error instead of 21×. Coverage at k=2 is
 still 99.5–99.9%, because the data-based estimates of the random part are upper
@@ -117,26 +114,26 @@ and writes `case_study_A_results_budget_<variant>.csv`; the first command
 prints `pipeline_run.log` and writes `case_study_A_results.csv`.
 
 ```bash
-python case_study_A_analysis.py                                                                    # preliminary budget (§5.2): 0.98, 36.5%, 100%, MC convergence, MC mean shift
-python case_study_A_analysis_budget.py --random-model datasheet                                    # Table 1, Fig. 4, §5.2, §5.4
+python case_study_A_analysis.py                                                                    # preliminary budget (§4.2): 0.98, 36.5%, 100%, MC convergence, MC mean shift
+python case_study_A_analysis_budget.py --random-model datasheet                                    # Table 1, Fig. 4, §4.2, §4.4
 python case_study_A_analysis_budget.py --random-model noise                                        # 4.7%, u_c 0.110, 99.8%
 python case_study_A_analysis_budget.py --random-model bound                                        # 6.3%, u_c 0.136, 99.9%; 98.7/93.9/74%
-python case_study_A_analysis_budget.py --random-model datasheet --exclude "Pneumatic pressure"     # §5.3: u_sys 0.383, u_c 0.089
-python case_study_A_analysis_budget.py --random-model datasheet --split blocked                    # §5.2 blocked split: RMSE 0.074, R² 0.95, 3.8%, 0.093, 99.3%
+python case_study_A_analysis_budget.py --random-model datasheet --exclude "Pneumatic pressure"     # §4.3: u_sys 0.383, u_c 0.089
+python case_study_A_analysis_budget.py --random-model datasheet --split blocked                    # §4.2 blocked split: RMSE 0.074, R² 0.95, 3.8%, 0.093, 99.3%
 python make_validation_figure.py --csv case_study_A_results_budget_first100_datasheet.csv \
        --out zema_lpu_vs_mc_budget_first100_datasheet.pdf                                           # Fig. 4
 ```
 
 | Paper | File |
 |---|---|
-| Table 1, Fig. 4, §5.2 (linearity, coverage, residuals, MC convergence), §5.4 | `pipeline_run_budget_first100_datasheet.log`, `case_study_A_results_budget_first100_datasheet.csv` |
-| §5.2: 4.7%, `u_c` = 0.110 | `pipeline_run_budget_first100_noise.log` |
-| §5.2: 6.3%, `u_c` = 0.136; §5.1: 98.7 / 93.9 / 74% | `pipeline_run_budget_first100_bound.log` |
-| §5.2: blocked split | `pipeline_run_budget_first100_datasheet_blocked50.log` |
-| §5.3: 0.383, 0.089 | `pipeline_run_budget_first100_no_pressure_datasheet.log` |
-| §5.2, §5.4: preliminary budget (0.98, 36.5%, MC convergence, MC mean shift) | `pipeline_run.log`, `case_study_A_results.csv`, `case_study_A_report.md` §7 |
-| §5.1: manufacturers' specifications | `case_study_A_dataset_report.md` §4.1 |
-| §5.1: 4766 cycles, one every 100, 1% / 1.5% of reading | `dataset_consistency.log` |
+| Table 1, Fig. 4, §4.2 (linearity, coverage, residuals, MC convergence), §4.4 | `pipeline_run_budget_first100_datasheet.log`, `case_study_A_results_budget_first100_datasheet.csv` |
+| §4.2: 4.7%, `u_c` = 0.110 | `pipeline_run_budget_first100_noise.log` |
+| §4.2: 6.3%, `u_c` = 0.136; §4.1: 98.7 / 93.9 / 74% | `pipeline_run_budget_first100_bound.log` |
+| §4.2: blocked split | `pipeline_run_budget_first100_datasheet_blocked50.log` |
+| §4.3: 0.383, 0.089 | `pipeline_run_budget_first100_no_pressure_datasheet.log` |
+| §4.2, §4.4: preliminary budget (0.98, 36.5%, MC convergence, MC mean shift) | `pipeline_run.log`, `case_study_A_results.csv`, `case_study_A_report.md` §7 |
+| §4.1: manufacturers' specifications | `case_study_A_dataset_report.md` §4.1 |
+| §4.1: 4766 cycles, one every 100, 1% / 1.5% of reading | `dataset_consistency.log` |
 
 **Log provenance.** All `pipeline_run.log` and `pipeline_run_budget_*.log` files and the `case_study_A_results_budget_*.csv` files were regenerated on 26 Nov 2026 from the code of release 1.0.0 (Python 3.10.12, pinned `requirements.txt`). The re-run is deterministic: every line of the previous logs and every value of the previous CSVs is reproduced unchanged; the re-run only adds the MC convergence block, the MC mean shift and the CSV column `mc_bias_indep`. The validation figures `zema_lpu_vs_mc_budget_*.pdf` were not regenerated (a regeneration gives the same content). `pipeline_run.log` and
 `case_study_A_results.csv` were first produced in July 2026 with the labels
@@ -174,7 +171,7 @@ report from the HDF5 file.
 | [case_study_A_report_trimmed.md](case_study_A_report_trimmed.md) | Full execution report for the trimmed-feature variant, structured like `case_study_A_report.md`, with an explicit section-by-section comparison against the baseline (no-trim) results — including a notable finding the point-prediction-only comparison in `case_study_A_feature_trimming.ipynb` couldn't see: trimming reverses the sign of the (weak) age-vs-uncertainty correlation. |
 | [case_study_A_analysis_fullwindow.py](case_study_A_analysis_fullwindow.py) | CLI-runnable sibling of `case_study_A_analysis.py` (same imports, unmodified) that reads the HDF5 directly to choose which within-cycle samples feed the model — `--sampling centre` (decimation over the whole 1 s window, default), `first` (what `ZeMASamples` returns) or `blockmean` (block means, conservative fully-correlated uncertainty) — with `--n-points` and `--exclude <channel>` for channel ablations. Writes `case_study_A_results_<variant>.csv` plus the same diagnostics as the trimmed variant. |
 | [case_study_A_report_fullwindow.md](case_study_A_report_fullwindow.md) | Execution report for four variants (whole-window decimation with/without Pressure, first 100 samples without Pressure, whole-window block means), compared with the baseline and trimmed runs: per-channel `u/s` analysis, full uncertainty budget, sensitivity ranking, MC convergence, actionability checks and recommendation. |
-| [case_study_A_analysis_budget.py](case_study_A_analysis_budget.py) | Corrected uncertainty budget on the baseline model and test cycles: random/systematic split of the declared input uncertainty (`--random-model bound\|noise`, data-based upper bounds of the random part; `datasheet`, which also applies the manufacturer's noise floor where one is published), random part propagated for same-instrument use (LPU + MC), systematic part propagated as a per-channel common shift for instrument transfer, `u_calibration` from a validation set, MC-based `u_c` and coverage; also recomputes the original budget for comparison. Supports `--exclude`, `--sampling`, `--n-points`. |
+| [case_study_A_analysis_budget.py](case_study_A_analysis_budget.py) | Corrected uncertainty budget on the baseline model and test cycles: random/systematic split of the declared input uncertainty (`--random-model bound\|noise`, data-based upper bounds of the random part; `datasheet`, which also applies the manufacturer's noise floor where one is published), random part propagated for same-instrument use (LPU + MC), systematic part propagated as a per-channel common shift for instrument transfer, `u_generalization` from a validation set, MC-based `u_c` and coverage; also recomputes the original budget for comparison. Supports `--exclude`, `--sampling`, `--n-points`. |
 | [case_study_A_report_budget.md](case_study_A_report_budget.md) | Execution report of the corrected budget (baseline input and without Pressure, all three random models, random and blocked split): why the original budget is not correct, method and verification, results, residual consistency check, recommendation. |
 | [case_study_A_eda.pdf](case_study_A_eda.pdf) / [case_study_A_eda_outliers.pdf](case_study_A_eda_outliers.pdf) / [case_study_A_feature_trimming.pdf](case_study_A_feature_trimming.pdf) / [case_study_A_run_analysis.pdf](case_study_A_run_analysis.pdf) | Rendered PDF exports of the four notebooks above, for sharing without a notebook environment. Regenerate with `python export_notebooks_to_pdf.py` after editing the notebooks. |
 | [export_notebooks_to_pdf.py](export_notebooks_to_pdf.py) | Renders the EDA notebooks to the PDFs above with wrapped code lines (plain `nbconvert --to webpdf` clips long lines). Needs `requirements-dev.txt` and `playwright install chromium`. |
@@ -193,12 +190,12 @@ report from the HDF5 file.
 | [case_study_A_results_trimmed.csv](case_study_A_results_trimmed.csv) | Same schema as `case_study_A_results.csv`, but on the trimmed (1,084-dim) feature set — output of `case_study_A_analysis_trimmed.py`. |
 | [zema_lpu_vs_mc_trimmed.pdf](zema_lpu_vs_mc_trimmed.pdf) | The `fig:zema_lpu_vs_mc` validation figure for the trimmed-feature run. |
 | [pipeline_run_trimmed.log](pipeline_run_trimmed.log) | Captured stdout of the `case_study_A_analysis_trimmed.py` run behind `case_study_A_report_trimmed.md`. |
-| `case_study_A_results_budget_<variant>.csv` / `zema_lpu_vs_mc_budget_<variant>.pdf` / `pipeline_run_budget_<variant>.log` | Outputs of `case_study_A_analysis_budget.py` behind `case_study_A_report_budget.md`: `first100_{bound,noise,datasheet}` and `first100_no_pressure_{bound,noise,datasheet}`, plus the blocked-split runs with suffix `_blocked<size>`. The CSV keeps the 7 standard columns (`u_physical_*` = random part) plus `mc_bias, u_model` (`u_model` = `u_calibration`), `u_sys_lpu, u_sys_mc, u_c_transfer, u_indep_mc, mc_bias_indep` (`mc_bias_indep` = MC mean − f(x) of the original budget). Each log ends with an MC convergence check on test cycle #0 (M = 10⁴/10⁵/10⁶, `u_rand` and `u_sys`). |
+| `case_study_A_results_budget_<variant>.csv` / `zema_lpu_vs_mc_budget_<variant>.pdf` / `pipeline_run_budget_<variant>.log` | Outputs of `case_study_A_analysis_budget.py` behind `case_study_A_report_budget.md`: `first100_{bound,noise,datasheet}` and `first100_no_pressure_{bound,noise,datasheet}`, plus the blocked-split runs with suffix `_blocked<size>`. The CSV keeps the 7 standard columns (`u_physical_*` = random part) plus `mc_bias, u_model` (`u_model` = `u_generalization`), `u_sys_lpu, u_sys_mc, u_c_transfer, u_indep_mc, mc_bias_indep` (`mc_bias_indep` = MC mean − f(x) of the original budget). Each log ends with an MC convergence check on test cycle #0 (M = 10⁴/10⁵/10⁶, `u_rand` and `u_sys`). |
 | `case_study_A_results_<variant>.csv` / `zema_lpu_vs_mc_<variant>.pdf` / `pipeline_run_<variant>.log` | Results CSV (same schema), validation figure and captured stdout of `case_study_A_analysis_fullwindow.py` for each variant behind `case_study_A_report_fullwindow.md`: `fullwindow`, `fullwindow_no_pressure`, `first100_no_pressure`, `blockmean`. |
 
 ## Results summary
 
-### Corrected budget (same 953 test cycles, random split, 15% of training held out for `u_calibration`)
+### Corrected budget (same 953 test cycles, random split, 15% of training held out for `u_generalization`)
 
 | Input | Random model | RMSE | `u_rand` MC | LPU/MC diff | `u_c` | Coverage k=2 / k=1 | `u_sys` (transfer) |
 |---|---|---|---|---|---|---|---|
@@ -209,8 +206,8 @@ report from the HDF5 file.
 | first 100, no pressure | `noise` | 0.0694 | 0.092 | 4.2% | 0.106 | 99.5% / 93.8% | 0.380 |
 | first 100, no pressure | `datasheet` | 0.0694 | 0.073 | 3.2% | 0.089 | 99.4% / 90.2% | 0.383 |
 
-`u_calibration` (validation) is 0 in every run. The bold row is the one used in
-Section 5.3 of the paper. MC convergence on test cycle #0 (bold row, M = 10⁴ →
+`u_generalization` (validation) is 0 in every run. The bold row is the one used in
+Section 4.3 of the paper. MC convergence on test cycle #0 (bold row, M = 10⁴ →
 10⁵ → 10⁶): `u_rand` changes by 0.75% and 0.28%, `u_sys` by 0.12% and 0.03%
 (last block of each `pipeline_run_budget_*.log`; < 2% from 10⁴ to 10⁵ in
 every variant). Blocked split and details in

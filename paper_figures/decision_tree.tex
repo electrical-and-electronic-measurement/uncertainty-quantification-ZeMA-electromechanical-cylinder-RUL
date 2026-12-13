@@ -1,5 +1,5 @@
 % Decision tree / flowchart for Figure~\ref{fig:decision_tree}
-% (Section 4: "A Five-Phase Methodology").
+% (Section 3: "A Five-Phase Methodology").
 %
 % Revised version (Oct 2026), aligned with the case-study findings:
 %  - Phase 1 declares the intended use (same instrument as in training, or
@@ -74,7 +74,7 @@
 % ---- Phase 1 ----
 \node[phase, anchor=north] (p1) at (L) {\textbf{Phase 1 --- Measurement Task Characterization}\\
   measurand and its type; intended use:\\
-  same instrument as in training, or another instrument (Sec.~4.1)};
+  same instrument as in training, or another instrument (Sec.~3.1)};
 \node[decision, anchor=north] (d1) at ($(p1.south)+(0,-4mm)$) {Measurand type?};
 \draw[arrow] (p1) -- (d1);
 \node[outcomeR, anchor=north] (r1) at ($(d1.south)+(-18mm,-4mm)$) {\textbf{Quantitative}: regression track};
@@ -86,7 +86,7 @@
 \node[phase, anchor=north] (p2) at ($(L |- c1.south)+(0,-5mm)$)
   {\textbf{Phase 2 --- Uncertainty Source Identification \& Evaluation}\\
   data, model and (classification) class-assignment uncertainty;\\
-  Type A / Type B evaluation (Sec.~4.2)};
+  Type A / Type B evaluation (Sec.~3.2)};
 \draw[arrow] (r1.south) -- (r1.south |- p2.north);
 \draw[arrow] (c1.south) -- (c1.south |- p2.north);
 \node[action, anchor=north] (split) at ($(p2.south)+(19.5mm,-4mm)$)
@@ -130,7 +130,7 @@
   {\textbf{Phase 4 --- Uncertainty Propagation \& Combination}\\
   \mbox{$u_c^2 = u_{\mathrm{physical}}^2 + u_{\mathrm{model}}^2$}\\
   \mbox{$u_{\mathrm{model}}^2 = u_{\mathrm{training}}^2 + u_{\mathrm{architecture}}^2 + u_{\mathrm{generalization}}^2$}\\
-  (Sec.~4.4)};
+  (Sec.~3.4)};
 \draw[arrow] (G |- lpBase) -- (G |- p4.west) -- (p4.west);
 \node[outcomeR, anchor=north] (p4r) at ($(p4.south)+(-18mm,-4mm)$)
   {\textbf{Regression}: layer-wise LPU or GUM-S1 MC $\rightarrow u_{\mathrm{physical}}$; ensemble $\rightarrow u_{\mathrm{training}}$};
@@ -152,7 +152,7 @@
 \node[phase, anchor=north] (p5) at ($(R |- same.south)+(0,-5mm)$)
   {\textbf{Phase 5 --- Validation \& Reporting}\\
   independent test data (blocked-split check for time- or cycle-indexed data);\\
-  residual check \mbox{$\overline{u^2}_{\mathrm{physical}} \le \overline{e^2} - \overline{u^2}_{\mathrm{training}}$} (Sec.~4.5)};
+  residual check \mbox{$\overline{u^2}_{\mathrm{physical}} \le \overline{e^2} - \overline{u^2}_{\mathrm{training}}$} (Sec.~3.5)};
 \draw[arrow] (same.south) -- (same.south |- p5.north);
 \draw[arrow] (transfer.south) -- (transfer.south |- p5.north);
 \node[decision, anchor=north] (d5) at ($(p5.south)+(-17mm,-4mm)$) {LPU $\approx$ MC (within tolerance)?};

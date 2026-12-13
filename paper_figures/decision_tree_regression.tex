@@ -1,5 +1,5 @@
 % Decision tree / flowchart for Figure~\ref{fig:decision_tree}
-% (Section 4: "A Five-Phase Methodology").
+% (Section 3: "A Five-Phase Methodology").
 %
 % REGRESSION-ONLY VARIANT of decision_tree.tex: the classification track
 % (Phase 1 measurand-type branch, class-assignment uncertainty in Phase 2,
@@ -69,13 +69,13 @@
 % ---- Phase 1 ----
 \node[phase, anchor=north] (p1) at (L) {\textbf{Phase 1 --- Measurement Task Characterization}\\
   quantitative measurand (regression); intended use:\\
-  same instrument as in training, or another instrument (Sec.~4.1)};
+  same instrument as in training, or another instrument (Sec.~3.1)};
 
 % ---- Phase 2 ----
 \node[phase, anchor=north] (p2) at ($(p1.south)+(0,-5mm)$)
   {\textbf{Phase 2 --- Uncertainty Source Identification \& Evaluation}\\
   data and model uncertainty;\\
-  Type A / Type B evaluation (Sec.~4.2)};
+  Type A / Type B evaluation (Sec.~3.2)};
 \draw[arrow] (p1) -- (p2);
 \node[action, anchor=north] (split) at ($(p2.south)+(19.5mm,-4mm)$)
   {compare $u$ with the spread $s$ between observations:\\
@@ -120,7 +120,7 @@
   \mbox{$u_{\mathrm{model}}^2 = u_{\mathrm{training}}^2 + u_{\mathrm{architecture}}^2 + u_{\mathrm{generalization}}^2$}\\
   \mbox{layer-wise LPU or GUM-S1 MC $\rightarrow u_{\mathrm{physical}}$;}\\
   \mbox{ensemble $\rightarrow u_{\mathrm{training}}$}\\
-  (Sec.~4.4)};
+  (Sec.~3.4)};
 \draw[arrow] (G |- lpBase) -- (G |- p4.west) -- (p4.west);
 \node[decision, anchor=north] (duse) at ($(p4.south)+(0,-4mm)$) {Intended use (Phase 1)?};
 \draw[arrow] (p4) -- (duse);
@@ -135,7 +135,7 @@
 \node[phase, anchor=north] (p5) at ($(R |- same.south)+(0,-5mm)$)
   {\textbf{Phase 5 --- Validation \& Reporting}\\
   independent test data (blocked-split check for time- or cycle-indexed data);\\
-  residual check \mbox{$\overline{u^2}_{\mathrm{physical}} \le \overline{e^2} - \overline{u^2}_{\mathrm{training}}$} (Sec.~4.5)};
+  residual check \mbox{$\overline{u^2}_{\mathrm{physical}} \le \overline{e^2} - \overline{u^2}_{\mathrm{training}}$} (Sec.~3.5)};
 \draw[arrow] (same.south) -- (same.south |- p5.north);
 \draw[arrow] (transfer.south) -- (transfer.south |- p5.north);
 \node[decision, anchor=north] (d5) at ($(p5.south)+(-17mm,-4mm)$) {LPU $\approx$ MC (within tolerance)?};

@@ -29,7 +29,7 @@ Per sample, *u*² = *u*_rand² + *u*_sys². The dataset declares only *u*, so *u
 | Model | Definition | Rationale |
 |---|---|---|
 | `bound` | *u*_rand = min(*u*, *s*); *s* = cross-cycle std of the same column (training cycles) | Largest component that can vary from cycle to cycle |
-| `noise` | *u*_rand = min(*u*, *s*, σ_k); σ_k = white-noise floor of channel *k* from second differences of adjacent samples (robust MAD, Type A) | Sample-to-sample noise; signal curvature also contributes, so it is still an upper bound |
+| `noise` | *u*_rand = min(*u*, *s*, σ_k); σ_k = white-noise floor of channel *k* from second differences of adjacent samples (robust MAD, Type A) | Sample-to-sample noise; signal curvature also contributes |
 | `datasheet` | as `noise`, with the further cap σ_ds,k = sensor noise floor published by the manufacturer | Independent Type B noise specification. Among the sensors checked (`case_study_A_dataset_report.md` §4.1) only the Kistler 8704B50M1 (piston rod, ball bearing) has one: threshold 0.004 g rms = 0.039 m/s². It covers the sensor, not the acquisition chain, so for those two channels it is not an upper bound; the other channels are as in `noise` |
 
 Resulting split (share of *u*², baseline input):

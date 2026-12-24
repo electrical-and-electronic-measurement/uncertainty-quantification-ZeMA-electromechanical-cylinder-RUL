@@ -1,193 +1,156 @@
 % Decision tree / flowchart for Figure~\ref{fig:decision_tree}
-% (Section 3: "A Five-Phase Methodology").
+% (Section 3: "A five-phase methodology"), regression only.
 %
-% REGRESSION-ONLY VARIANT of decision_tree.tex: the classification track
-% (Phase 1 measurand-type branch, class-assignment uncertainty in Phase 2,
-% confidence-score propagation in Phase 4, colour key) has been removed,
-% since classification tasks are left to future work.
+% Drawn at final size: 153 mm wide (\textwidth of iopjournal), text 8 pt,
+% Helvetica with Times/Symbol mathematics. Do not rescale when including it.
 %
-% Revised version (Oct 2026), aligned with the case-study findings:
-%  - Phase 1 declares the intended use (same instrument as in training, or
-%    deployment on another instrument);
-%  - Phase 2 checks whether the correlation structure of the declared input
-%    uncertainty is stated, and otherwise bounds its random part from the data
-%    (u_rand <= s) and splits u^2 = u_rand^2 + u_sys^2 (GUM 5.2.4, F.1.2.4);
-%  - Phase 4 uses the paper's combination, Eqs. (combined_std_uncertainty) and
-%    (model_uncertainty_decomposition), and propagates u_sys only for transfer;
-%  - Phase 5 sends an LPU/MC discrepancy back to the input-uncertainty model
-%    before Monte Carlo is adopted, and checks coverage at k = 1 and k = 2
-%    in both directions (under- and over-coverage).
+% Flow (Phase 5):
+%  - the LPU/Monte Carlo comparison is made only if LPU was computed;
+%  - if linearity fails with a consistent input model, Monte Carlo is adopted
+%    (or LPU is reported with its discrepancy) and validation continues: there
+%    is no return to Phase 3, so the comparison is not repeated;
+%  - check (i) and coverage share one decision with a failure branch;
+%  - both validation returns, A and B, go to Phase 2.
 %
-% Layout: two columns (Phases 1-3 left, Phases 4-5 right) so that the figure
-% fits one page; validation returns use lettered connectors (A, B, C).
-%
-% Compiles with plain pdflatex (no standalone class needed) to a
-% tightly-cropped vector PDF; copy decision_tree.pdf next to the paper .tex.
-%
+% Compiles with plain pdflatex to a tightly cropped vector PDF.
 \documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{helvet}
 \usepackage{amsmath}
-\usepackage{amssymb}
 \usepackage{tikz}
-\usetikzlibrary{shapes.geometric, shapes.misc, arrows.meta, positioning, calc}
-
+\usetikzlibrary{shapes.misc, arrows.meta, positioning, calc}
+\DeclareMathSizes{8}{8.5}{7}{6}
 \pagestyle{empty}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
+\newcommand{\figfont}{\fontfamily{phv}\fontsize{8}{9.6}\selectfont}
+\newcommand{\sub}[1]{_{\mathrm{#1}}}
 \newsavebox{\figbox}
 \newlength{\figborder}
-\setlength{\figborder}{4pt}
-
+\setlength{\figborder}{1pt}
 \begin{document}
 \begin{lrbox}{\figbox}%
 \begin{tikzpicture}[
-  font=\sffamily\scriptsize,
+  font=\figfont,
   phase/.style={rectangle, rounded corners=2pt, draw=black!60, thick,
-    fill=black!4, text width=68mm, align=center, inner sep=1.8mm, font=\sffamily\footnotesize},
-  decision/.style={chamfered rectangle, chamfered rectangle xsep=2mm, draw=black!60, thick,
-    fill=white, text width=27mm, align=center, inner sep=1.2mm, minimum height=8mm},
+    fill=black!4, text width=63mm, align=center, inner sep=1.5mm},
+  decision/.style={chamfered rectangle, chamfered rectangle xsep=1.6mm, draw=black!60, thick,
+    fill=white, text width=25mm, align=center, inner sep=1mm, minimum height=8mm},
   action/.style={rectangle, rounded corners=2pt, draw=black!60, thick, fill=white,
-    text width=29mm, align=center, inner sep=1.2mm},
-  report/.style={rectangle, rounded corners=2pt, draw=black!60, thick, fill=green!10,
-    text width=68mm, align=center, inner sep=1.8mm, font=\sffamily\footnotesize},
-  arrow/.style={-{Latex[length=1.8mm,width=1.3mm]}, thick},
+    text width=27mm, align=center, inner sep=1.2mm},
+  report/.style={phase, fill=green!10},
+  arrow/.style={-{Latex[length=1.8mm,width=1.4mm]}, thick},
   line/.style={thick},
-  fbarrow/.style={-{Latex[length=1.8mm,width=1.3mm]}, thick, dashed, draw=red!60!black},
+  fbarrow/.style={arrow, dashed, draw=red!60!black},
   conn/.style={circle, draw=red!60!black, thick, fill=white, text=red!50!black,
-    font=\sffamily\scriptsize\bfseries, inner sep=0.4mm, minimum size=4.2mm},
-  fblbl/.style={text=red!50!black, align=left, font=\sffamily\scriptsize},
-  lbl/.style={font=\sffamily\scriptsize, midway}
+    font=\figfont\bfseries, inner sep=0.3mm, minimum size=4.4mm},
+  lbl/.style={midway, inner sep=0.8mm}
 ]
-% Column axes: left x = 0 (Phases 1-3), right x = 84 mm (Phases 4-5).
-% Within a column, decisions sit 17 mm left of the axis and side outcomes
-% 19 mm right of it; the gutter between the columns (x = 42 mm) carries the
-% only connector from Phase 3 to Phase 4.
 \coordinate (L) at (0,0);
-\coordinate (R) at (84mm,0);
-\coordinate (G) at (42mm,0);
-
-% ================= LEFT COLUMN =================
-% ---- Phase 1 ----
-\node[phase, anchor=north] (p1) at (L) {\textbf{Phase 1 --- Measurement Task Characterization}\\
-  quantitative measurand (regression); intended use:\\
-  same instrument as in training, or another instrument (Sec.~3.1)};
-
-% ---- Phase 2 ----
+\coordinate (R) at (72mm,0);
+\coordinate (G) at (36mm,0);
+% ================= LEFT COLUMN: Phases 1-3 =================
+\node[phase, anchor=north] (p1) at (L) {\textbf{Phase 1: Measurement task characterization}\\
+  quantitative measurand; intended use: same instrument as in training, or another one (Section~3.1)};
 \node[phase, anchor=north] (p2) at ($(p1.south)+(0,-5mm)$)
-  {\textbf{Phase 2 --- Uncertainty Source Identification \& Evaluation}\\
-  data and model uncertainty;\\
-  Type A / Type B evaluation (Sec.~3.2)};
+  {\textbf{Phase 2: Uncertainty source identification and evaluation}\\
+  data and model uncertainty; Type A or Type B evaluation (Section~3.2)};
 \draw[arrow] (p1) -- (p2);
-\node[action, anchor=north] (split) at ($(p2.south)+(19.5mm,-4mm)$)
+\node[action, anchor=north] (split) at ($(p2.south)+(18mm,-5mm)$)
   {compare $u$ with the spread $s$ between observations:\\
-   \mbox{$u^2 = u_{\mathrm{rand}}^2 + u_{\mathrm{sys}}^2$,} \mbox{$u_{\mathrm{rand}} \le s$}\\
-   (GUM 5.2.4, F.1.2.4)};
-\coordinate (dcx) at ($(p2.south)+(-17mm,0)$);
-\node[decision] (dcorr) at (dcx |- split.center) {Correlation of input $u$ stated?};
+   \mbox{$u^2 = u\sub{rand}^2 + u\sub{sys}^2$,}\\ \mbox{$u\sub{rand} \le s$}};
+\node[decision] (dcorr) at ($(p2.south |- split.center)+(-17mm,0)$) {Correlation of input errors stated?};
 \draw[arrow] (dcorr.north |- p2.south) -- (dcorr.north);
 \draw[arrow] (dcorr) -- (split) node[lbl, above]{no};
-
-% ---- Phase 3 ----
 \node[phase, anchor=north] (p3) at ($(L |- split.south)+(0,-5mm)$)
-  {\textbf{Phase 3 --- Propagation Method Selection}};
+  {\textbf{Phase 3: Propagation method selection}\\(Section~3.3)};
 \draw[arrow] (dcorr.south) -- (dcorr.south |- p3.north) node[lbl, right]{yes};
 \draw[arrow] (split.south) -- (split.south |- p3.north);
-\node[decision, anchor=north] (d2) at ($(p3.south)+(-17mm,-4mm)$) {White-box access?};
+\node[decision, anchor=north] (d2) at ($(p3.south)+(-17mm,-7mm)$) {White-box access?};
 \draw[arrow] (d2.north |- p3.south) -- (d2.north);
-\node[action, anchor=west] (mcOnly) at ($(d2.east)+(5mm,0)$) {Monte Carlo (GUM-S1) only};
-\draw[arrow] (d2) -- (mcOnly) node[lbl, above]{no};
-\node[decision, anchor=north] (d3) at ($(d2.south)+(0,-4mm)$) {Differentiable at the input estimate? (Sec.~2.2)};
+\node[action] (mc) at ($(p3.south |- d2)+(18mm,0)$) {Monte Carlo, or numerical sensitivity coefficients};
+\draw[arrow] (d2) -- (mc) node[lbl, above]{no};
+\node[decision, anchor=north] (d3) at ($(d2.south)+(0,-9mm)$) {Differentiable at the input estimate? (Section~2.2)};
 \draw[arrow] (d2) -- (d3) node[lbl, right]{yes};
-\node[action, anchor=west] (fixAct) at (mcOnly.west |- d3) {use a smooth activation (softplus/QuadLU) or MC};
-\draw[arrow] (d3) -- (fixAct) node[lbl, above]{no};
-\draw[arrow] (fixAct) -- (mcOnly);
-\node[decision, anchor=north] (d4) at ($(d3.south)+(0,-4mm)$) {Low latency required?};
-\draw[arrow] (d3) -- (d4) node[lbl, right]{yes};
-\node[action, anchor=west] (lpuOrMc) at (mcOnly.west |- d4) {LPU or MC both feasible; LPU enables the Phase-5 cross-check};
-\draw[arrow] (d4) -- (lpuOrMc) node[lbl, above]{no};
-\node[action, anchor=north] (lpuPrimary) at ($(d4.south)+(0,-4mm)$) {analytical LPU as primary method: Eq.~(3) for MLPs, full Jacobian otherwise};
-\draw[arrow] (d4) -- (lpuPrimary) node[lbl, right]{yes};
-
+\node[decision, text width=23mm] (d3b) at (mc |- d3) {Smooth activation substituted?};
+\draw[arrow] (d3) -- (d3b) node[lbl, above]{no};
+\draw[arrow] (d3b) -- (mc) node[lbl, right]{no};
+\node[decision, anchor=north] (d4) at ($(d3.south)+(0,-11mm)$) {Real-time estimates needed?};
+\draw[arrow] (d3) -- (d4) node[pos=0.25, right, inner sep=0.8mm]{yes};
+% substituted activation: joins the LPU branch
+\coordinate (join) at ($(d3.south)!0.5!(d4.north)$);
+\draw[arrow] (d3b.south) -- (d3b.south |- join) node[lbl, right]{yes} -- (join);
+\node[action] (either) at (mc |- d4) {LPU or Monte Carlo as primary method};
+\draw[arrow] (d4) -- (either) node[lbl, above]{no};
+\node[action, anchor=north] (lpu) at ($(d4.south)+(0,-6mm)$) {LPU as primary method: Eq.~(3) for MLPs, full Jacobian otherwise};
+\draw[arrow] (d4) -- (lpu) node[lbl, right]{yes};
 % ---- Phase 3 -> Phase 4 through the gutter ----
-\draw[line] (mcOnly.east) -- (G |- mcOnly.east);
-\draw[line] (lpuOrMc.east) -- (G |- lpuOrMc.east);
-\draw[line] (lpuPrimary.south) -- ++(0,-2.5mm) coordinate (lpBase) -- (G |- lpBase);
-
-% ================= RIGHT COLUMN =================
-% ---- Phase 4 ----
+\draw[line] (mc.east) -- (G |- mc.east);
+\draw[line] (either.east) -- (G |- either.east);
+\draw[line] (lpu.east) -- (G |- lpu.east);
+% ================= RIGHT COLUMN: Phases 4-5 =================
 \node[phase, anchor=north] (p4) at (R)
-  {\textbf{Phase 4 --- Uncertainty Propagation \& Combination}\\
-  \mbox{$u_c^2 = u_{\mathrm{physical}}^2 + u_{\mathrm{model}}^2$}\\
-  \mbox{$u_{\mathrm{model}}^2 = u_{\mathrm{training}}^2 + u_{\mathrm{architecture}}^2 + u_{\mathrm{generalization}}^2$}\\
-  \mbox{layer-wise LPU or GUM-S1 MC $\rightarrow u_{\mathrm{physical}}$;}\\
-  \mbox{ensemble $\rightarrow u_{\mathrm{training}}$}\\
-  (Sec.~3.4)};
-\draw[arrow] (G |- lpBase) -- (G |- p4.west) -- (p4.west);
-\node[decision, anchor=north] (duse) at ($(p4.south)+(0,-4mm)$) {Intended use (Phase 1)?};
+  {\textbf{Phase 4: Uncertainty propagation and combination} (Section~3.4)\\[0.4mm]
+  \mbox{$u_c^2 = u\sub{physical}^2 + u\sub{model}^2$}\\[0.4mm]
+  \mbox{$u\sub{model}^2 = u\sub{training}^2 + u\sub{architecture}^2 + u\sub{generalization}^2$}};
+\draw[arrow] (G |- lpu.east) -- (G |- p4.west) -- (p4.west);
+\node[decision, anchor=north, text width=34mm, minimum height=6mm] (duse) at ($(p4.south)+(0,-4mm)$) {Intended use (Phase 1)?};
 \draw[arrow] (p4) -- (duse);
-\node[action, anchor=north] (same) at ($(duse.south)+(-18mm,-4mm)$)
-  {\textbf{same instrument}: propagate $u_{\mathrm{rand}}$ only; common errors cancel in the fitted preprocessing};
-\node[action, anchor=north] (transfer) at ($(duse.south)+(18mm,-4mm)$)
-  {\textbf{other instrument}: also propagate $u_{\mathrm{sys}}$, fully correlated within an input; report both};
+\node[action, anchor=north, text width=28mm] (same) at ($(duse.south)+(-17mm,-5mm)$)
+  {\textbf{same instrument:}\\ propagate $u\sub{rand}$ only};
+\node[action, anchor=north, text width=31mm] (transfer) at ($(duse.south)+(16mm,-5mm)$)
+  {\textbf{other instrument:}\\ add the difference of systematic errors};
 \draw[arrow] (duse.south) -- ++(0,-2mm) -| (same.north);
 \draw[arrow] (duse.south) -- ++(0,-2mm) -| (transfer.north);
-
-% ---- Phase 5 ----
-\node[phase, anchor=north] (p5) at ($(R |- same.south)+(0,-5mm)$)
-  {\textbf{Phase 5 --- Validation \& Reporting}\\
-  independent test data (blocked-split check for time- or cycle-indexed data);\\
-  residual check \mbox{$\overline{u^2}_{\mathrm{physical}} \le \overline{e^2} - \overline{u^2}_{\mathrm{training}}$} (Sec.~3.5)};
+\node[phase, anchor=north] (p5) at ($(R |- transfer.south)+(0,-5mm)$)
+  {\textbf{Phase 5: Validation and reporting} (Section~3.5)\\
+  independent data; blocked split for time- or cycle-indexed data};
 \draw[arrow] (same.south) -- (same.south |- p5.north);
 \draw[arrow] (transfer.south) -- (transfer.south |- p5.north);
-\node[decision, anchor=north] (d5) at ($(p5.south)+(-17mm,-4mm)$) {LPU $\approx$ MC (within tolerance)?};
-\draw[arrow] (d5.north |- p5.south) -- (d5.north);
-\node[decision, anchor=west, text width=25mm] (d5b) at ($(d5.east)+(5mm,0)$)
-  {input model consistent?\\ \mbox{$u_{\mathrm{rand}} \le s$,} \mbox{MC mean $\approx f(x)$}};
-\draw[arrow] (d5) -- (d5b) node[lbl, above]{no};
-\node[decision, anchor=north] (d6) at ($(d5.south)+(0,-4mm)$) {coverage $\approx$ nominal at $k{=}1$ and $k{=}2$?};
-\draw[arrow] (d5) -- (d6) node[lbl, right]{yes};
-\node[report, anchor=north] (rep) at ($(R |- d6.south)+(0,-4mm)$)
-  {\textbf{Report}: $y \pm U(y)$, $k$ and coverage probability; same-instrument and
-  transfer budgets separately; how $u_{\mathrm{rand}}$ and $u_{\mathrm{sys}}$ were obtained,
-  stationarity of $u_{\mathrm{sys}}$; full covariance for correlated outputs;
-  linearity, MC sample size $M$, input distributions};
-\draw[arrow] (d6.south) -- (d6.south |- rep.north) node[lbl, right]{yes};
-% terminal edge: coverage off nominal and cause not removable -> report with coverage
-\coordinate (nrT) at ($(d6.west)+(-5mm,0)$);
-\draw[arrow] (d6.west) -- (nrT) -- (nrT |- rep.west) -- (rep.west);
-% two-line label straddling the vertical segment, rotated 90 deg counter-clockwise
-\path let \p1=(nrT), \p2=(rep.west) in coordinate (nrM) at (\x1,{(\y1+\y2)/2});
-\node[rotate=90, anchor=south, inner sep=0.4mm, font=\sffamily\scriptsize] at (nrM) {cause not};
-\node[rotate=90, anchor=north, inner sep=0.4mm, font=\sffamily\scriptsize] at (nrM) {removable};
-
-% ---- validation returns: lettered connectors ----
-% sources (Phase 5)
-\node[conn, anchor=north] (A1) at ($(d5b.south)+(0,-3mm)$) {A};
-\draw[fbarrow] (d5b.south) -- (A1) node[lbl, right]{yes};
-\node[conn] (B1) at ($(d5b.east)+(5mm,0)$) {B};
-\draw[fbarrow] (d5b.east) -- (B1) node[lbl, above]{no};
-\node[conn] (C1) at ($(d6.east)+(6mm,0)$) {C};
-\draw[fbarrow] (d6.east) -- (C1) node[lbl, above]{no};
-% targets (left column, west side)
-\node[conn] (A2) at ($(p3.west)+(-6mm,0)$) {A};
-\draw[fbarrow] (A2) -- (p3.west);
-\node[conn] (B2) at ($(dcorr.west)+(-6mm,0)$) {B};
-\draw[fbarrow] (B2) -- (dcorr.west);
-\node[conn] (C2) at ($(p2.west)+(-6mm,0)$) {C};
-\draw[fbarrow] (C2) -- (p2.west);
-
-% ---- legend and connector key (below the Report box) ----
-\node[draw=black!40, fill=white, rounded corners=1pt, font=\sffamily\scriptsize, align=left,
-      anchor=north west, inner sep=1.5mm, text width=67mm] (legend) at ($(rep.south west)+(0,-5mm)$) {
-  \tikz[baseline=-0.2mm]\draw[black!60,thick] (0,0.9mm)--(0.8mm,2mm)--(3.6mm,2mm)--(4.4mm,0.9mm)--(3.6mm,-0.2mm)--(0.8mm,-0.2mm)--cycle; decision\quad
-  \tikz[baseline=-0.5mm]\draw[red!60!black,thick,dashed] (0,0.8mm) -- (4mm,0.8mm); validation return to:\\[0.5mm]
-  {\color{red!50!black}\textbf{A} Phase 3: adopt MC as primary method (linearity violated)\\
-  \textbf{B} Phase 2: revise the input-uncertainty model\\
-  \textbf{C} Phase 2: under-coverage, missing source; over-coverage, input part overstated}
-};
-
+\node[decision, anchor=north, text width=20mm] (dl) at ($(p5.south)+(-19mm,-5mm)$) {LPU computed?};
+\draw[arrow] (dl.north |- p5.south) -- (dl.north);
+\node[decision, text width=23mm] (d5) at ($(p5.south |- dl)+(15.5mm,0)$) {LPU $\approx$ Monte Carlo within tolerance?};
+\draw[arrow] (dl) -- (d5) node[lbl, above]{yes};
+\node[decision, anchor=north, text width=23mm] (d5b) at ($(d5.south)+(0,-6mm)$)
+  {Input model consistent, e.g., \mbox{$u\sub{rand} \le s$}?};
+\draw[arrow] (d5) -- (d5b) node[lbl, right]{no};
+\node[action, anchor=north, text width=31mm] (adopt) at ($(d5b.south)+(0,-6mm)$)
+  {linearity violated: adopt Monte Carlo, or report LPU with its discrepancy};
+\draw[arrow] (d5b) -- (adopt) node[lbl, right]{yes};
+\node[decision, anchor=north, text width=55mm] (d6) at ($(R |- adopt.south)+(0,-6mm)$)
+  {Check (i) satisfied, \mbox{$\overline{u^2}\sub{physical} \le \overline{e^2} - \overline{u^2}\sub{training}$}, and coverage $\approx$ nominal at $k=1$ and $k=2$?};
+\draw[arrow] (dl.south) -- (dl.south |- d6.north) node[pos=0.12, left, inner sep=0.8mm]{no};
+\draw[arrow] (adopt.south) -- (adopt.south |- d6.north);
+% LPU ~ MC: yes -> joins the line to check (i) and coverage
+\coordinate (yj) at ($(d5.south)!0.5!(d5b.north)$);
+\draw[arrow] ($(d5.south)+(-8mm,0)$) -- ($(d5.south |- yj)+(-8mm,0)$) node[lbl, left]{yes} -- (dl.south |- yj);
+\node[decision, anchor=north, text width=22mm] (d7) at ($(d6.south)+(15.5mm,-6mm)$) {Cause removable?};
+\draw[arrow] (d7.north |- d6.south) -- (d7.north) node[lbl, right]{no};
+\node[report, anchor=north] (rep) at ($(R |- d7.south)+(0,-6mm)$)
+  {\textbf{Report:} $y \pm U(y)$, $k$, coverage and check (i), with the budget stated as conservative or not validated if they fail; same-instrument and
+  transfer budgets separately; how $u\sub{rand}$ and $u\sub{sys}$ were obtained; stationarity of the
+  systematic part; linearity; Monte Carlo trials, convergence and input distributions};
+\draw[arrow] ($(d6.south)+(-19mm,0)$) -- ($(d6.south |- rep.north)+(-19mm,0)$) node[lbl, left]{yes};
+\draw[arrow] (d7.south) -- (d7.south |- rep.north) node[lbl, right]{no};
+% ---- validation returns ----
+\node[conn] (A1) at ($(d5b.east)+(6.8mm,0)$) {A};
+\draw[fbarrow] (d5b.east) -- (A1) node[lbl, above]{no};
+\node[conn] (B1) at (A1 |- d7) {B};
+\draw[fbarrow] (d7.east) -- (B1) node[lbl, above]{yes};
+\node[conn] (A2) at ($(p2.west)+(-5mm,3mm)$) {A};
+\draw[fbarrow] (A2) -- (A2 -| p2.west);
+\node[conn] (B2) at ($(p2.west)+(-5mm,-3mm)$) {B};
+\draw[fbarrow] (B2) -- (B2 -| p2.west);
+% ---- key ----
+\node[draw=black!40, rounded corners=1pt, align=left, anchor=south west, inner sep=1.5mm, text width=63mm]
+  (legend) at ($(p1.west |- rep.south)$) {
+  {\color{red!60!black}\rule[0.9mm]{1.3mm}{0.8pt}\hspace{0.8mm}\rule[0.9mm]{1.3mm}{0.8pt}\hspace{0.8mm}\rule[0.9mm]{1.3mm}{0.8pt}} validation return to Phase 2:\\[0.5mm]
+  \textcolor{red!50!black}{\textbf{A}}~~revise the input uncertainty model\\
+  \textcolor{red!50!black}{\textbf{B}}~~under-coverage: look for missing sources; over-coverage or check (i) violated: input part overstated};
 \end{tikzpicture}%
 \end{lrbox}%
-% crop the page to the picture
+\typeout{FIGSIZE \the\wd\figbox\space x \the\ht\figbox}
 \pdfpagewidth=\dimexpr\wd\figbox+2\figborder\relax
 \pdfpageheight=\dimexpr\ht\figbox+\dp\figbox+2\figborder\relax
 \pdfhorigin=\figborder

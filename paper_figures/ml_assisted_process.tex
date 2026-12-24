@@ -12,7 +12,7 @@
 %            and (model_uncertainty_decomposition):
 %              u_c^2 = u_physical^2 + u_model^2,
 %              u_model^2 = u_training^2 + u_architecture^2 + u_generalization^2.
-% Finite and non-representative training data has no term of its own (dashed
+% Finite or non-representative training data has no term of its own (dashed
 % leaf): it acts through u_training and u_generalization.
 %
 % Compiles with plain pdflatex to a tightly-cropped vector PDF.
@@ -20,6 +20,9 @@
 % branch (as the covariance propagation in Figure 1), reddish purple = model /
 % measurement-model branch.
 \documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{helvet}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{tikz}
@@ -28,12 +31,17 @@
 \definecolor{okGreen}{HTML}{009E73}
 \definecolor{okPurple}{HTML}{CC79A7}
 
+
+% Drawn at final size: 153 mm wide (\textwidth of iopjournal), text 8 pt,
+% Helvetica with Times/Symbol mathematics. Do not rescale when including it.
+\DeclareMathSizes{8}{8.5}{7}{6}
+\newcommand{\figfont}{\fontfamily{phv}\fontsize{8}{9.6}\selectfont}
 \pagestyle{empty}
 \hyphenpenalty=10000
 \exhyphenpenalty=10000
 \newsavebox{\figbox}
 \newlength{\figborder}
-\setlength{\figborder}{4pt}
+\setlength{\figborder}{1pt}
 
 \newcommand{\vx}{\mathbf{x}}
 \newcommand{\fhat}{\hat{f}}
@@ -43,37 +51,37 @@
 \begin{document}
 \begin{lrbox}{\figbox}%
 \begin{tikzpicture}[
-  font=\sffamily\footnotesize,
+  font=\figfont,
   % --- process chain ---
   meas/.style={ellipse, draw=okGreen!80!black, thick, fill=okGreen!10,
-    text width=24mm, align=center, inner sep=1mm, minimum height=13mm, font=\sffamily\small},
+    text width=23mm, align=center, inner sep=0.5mm, minimum height=13mm, font=\figfont},
   data/.style={rectangle, draw=okGreen!80!black, thick, fill=white,
-    text width=22mm, align=center, inner sep=1.5mm, minimum height=12mm, font=\sffamily\small},
+    text width=16.5mm, align=center, inner sep=1.5mm, minimum height=12mm, font=\figfont},
   model/.style={ellipse, draw=okPurple!85!black, thick, fill=okPurple!14,
-    text width=21mm, align=center, inner sep=1mm, minimum height=15mm, font=\sffamily\small},
+    text width=17mm, align=center, inner sep=1mm, minimum height=15mm, font=\figfont},
   result/.style={ellipse, draw=black!70, thick, fill=black!5,
-    text width=25mm, align=center, inner sep=1mm, minimum height=13mm, font=\sffamily\small},
+    text width=21mm, align=center, inner sep=1mm, minimum height=13mm, font=\figfont},
   arrow/.style={-{Latex[length=2.2mm,width=1.6mm]}, thick, draw=black!70},
-  albl/.style={font=\sffamily\footnotesize, text=black!70, above},
-  note/.style={font=\sffamily\scriptsize, text=black!65, align=center},
+  albl/.style={font=\figfont, text=black!75, above},
+  note/.style={font=\figfont, text=black!75, align=center},
   % --- uncertainty tree ---
   root/.style={rectangle, rounded corners=2pt, draw=black!70, thick, fill=black!6,
-    text width=88mm, align=center, inner sep=2mm, font=\sffamily\small},
+    text width=80mm, align=center, inner sep=2mm, font=\figfont},
   macroP/.style={rectangle, rounded corners=2pt, draw=okGreen!80!black, thick, fill=okGreen!12,
-    text width=72mm, align=center, inner sep=1.8mm, font=\sffamily\small},
+    text width=70mm, align=center, inner sep=1.8mm, font=\figfont},
   macroM/.style={rectangle, rounded corners=2pt, draw=okPurple!85!black, thick, fill=okPurple!14,
-    text width=72mm, align=center, inner sep=1.8mm, font=\sffamily\small},
+    text width=70mm, align=center, inner sep=1.8mm, font=\figfont},
   leafP/.style={rectangle, rounded corners=2pt, draw=okGreen!80!black, fill=white, thick,
-    text width=62mm, align=left, inner sep=1.5mm, minimum height=8mm},
+    text width=61.5mm, align=left, inner sep=1.5mm, minimum height=8mm},
   leafM/.style={rectangle, rounded corners=2pt, draw=okPurple!85!black, fill=white, thick,
-    text width=62mm, align=left, inner sep=1.5mm, minimum height=8mm},
+    text width=61.5mm, align=left, inner sep=1.5mm, minimum height=8mm},
   line/.style={thick, draw=black!60},
 ]
 % ================= process chain =================
-\node[meas]   (m)  at (0,0)    {\textbf{Measurement}\\{\scriptsize reference campaign}};
-\node[data]   (d)  at (4.5,0)  {\textbf{Dataset}\\$\{(\vx_n, y_n)\}$};
-\node[model]  (f)  at (8.6,0)  {\textbf{ML model}\\$\fhat$};
-\node[result] (y)  at (13.1,0) {\textbf{Indirect measurement}\\\mbox{$\hat y = \fhat(\vx)$}};
+\node[meas]   (m)  at (0,0)    {\textbf{Measurement}\\reference campaign};
+\node[data]   (d)  at (4.05,0)  {\textbf{Data set}\\$\{(\vx_m, y_m)\}$};
+\node[model]  (f)  at (7.85,0)  {\textbf{ML model}\\$\fhat$};
+\node[result] (y)  at (11.85,0) {\textbf{Indirect measurement}\\\mbox{$\hat y = \fhat(\vx)$}};
 
 \draw[arrow] (m) -- node[albl]{produces} (d);
 \draw[arrow] (d) -- node[albl]{trains} (f);
@@ -86,9 +94,9 @@
 
 % inputs at inference
 \node[meas, anchor=north] (mx) at ($(d.south)+(0,-6mm)$)
-  {\textbf{Measurement}\\{\scriptsize input quantities $\vx$, $\mathbf{U}_{\vx}$}};
+  {\textbf{Measurement}\\input quantities\\$\vx$, $\mathbf{U}_{\vx}$};
 \draw[arrow] (mx.east) -| (f.south);
-\node[font=\sffamily\footnotesize, text=black!70, anchor=west]
+\node[font=\figfont, text=black!75, anchor=west]
   at ($(f.south |- mx.east)!0.5!(f.south)+(1.5mm,0)$) {inputs at inference};
 
 % ================= uncertainty tree =================
@@ -98,13 +106,13 @@
    \mbox{$u_c^2(\hat y) = \uphys^2 + \umodel^2$}};
 \draw[arrow] (y.south) |- (root.east);
 
-\node[macroP, anchor=north] (P) at ($(root.south)+(-40mm,-9mm)$)
+\node[macroP, anchor=north] (P) at ($(root.south)+(-38.7mm,-9mm)$)
   {\textbf{Physical-quantity uncertainty}\enspace $\uphys$\\[0.5mm]
-   {\footnotesize input uncertainty propagated through $\fhat$\\[0.3mm]
+   {input uncertainty propagated through $\fhat$\\[0.3mm]
     \mbox{$\mathbf{U}_{\mathbf{y}} = \mathbf{C}\,\mathbf{U}_{\mathbf{x}}\,\mathbf{C}^{\top}$}}};
-\node[macroM, anchor=north] (M) at ($(root.south)+(40mm,-9mm)$)
+\node[macroM, anchor=north] (M) at ($(root.south)+(38.7mm,-9mm)$)
   {\textbf{Measurement-model uncertainty}\enspace $\umodel$\\[0.5mm]
-   {\footnotesize $\fhat$ is an inexact estimate of $f$\\[0.3mm]
+   {$\fhat$ is an inexact estimate of $f$\\[0.3mm]
     \mbox{$\umodel^2 = u_{\mathrm{training}}^2 + u_{\mathrm{architecture}}^2 + u_{\mathrm{generalization}}^2$}}};
 \draw[line] (root.south) -- ++(0,-4.5mm) coordinate (rj);
 \draw[line] (rj -| P.north) -- (rj -| M.north);
@@ -116,10 +124,10 @@
 \foreach \i/\txt/\note in {%
   1/{sensor and input uncertainties}/{$u(x_i)$, Type A or Type B},%
   2/{input correlations}/{covariances in $\mathbf{U}_{\mathbf{x}}$; random and systematic components},%
-  3/{propagation through the learned model}/{LPU or Monte Carlo (GUM-S1)}} {
+  3/{propagation through the learned model}/{LPU or Monte Carlo (GUM Supplement 1)}} {
   \ifnum\i=1 \coordinate (Pprev) at ($(Ps)+(4mm,-1mm)$); \else \coordinate (Pprev) at ($(P\the\numexpr\i-1\relax.south west)$); \fi
   \node[leafP, anchor=north west] (P\i) at ($(Pprev)+(0,-3mm)$)
-    {\txt\\[-0.3mm]{\scriptsize\color{black!60}\note}};
+    {\txt\\{\color{black!75}\note}};
   \draw[line] (Ps |- P\i.west) -- (P\i.west);
 }
 \draw[line] (Ps) -- (Ps |- P3.west);
@@ -132,19 +140,20 @@
   3/{approximation and generalization effects}/{$u_{\mathrm{generalization}}$: reference values, validation}} {
   \ifnum\i=1 \coordinate (Mprev) at ($(Ms)+(4mm,-1mm)$); \else \coordinate (Mprev) at ($(M\the\numexpr\i-1\relax.south west)$); \fi
   \node[leafM, anchor=north west] (M\i) at ($(Mprev)+(0,-3mm)$)
-    {\txt\\[-0.3mm]{\scriptsize\color{black!60}\note}};
+    {\txt\\{\color{black!75}\note}};
   \draw[line] (Ms |- M\i.west) -- (M\i.west);
 }
 % training data: no term of its own (dashed leaf)
 \node[leafM, dashed, anchor=north west] (M4) at ($(M3.south west)+(0,-3mm)$)
-  {finite and non-representative training data\\[-0.3mm]
-   {\scriptsize\color{black!60}no term of its own: acts through the terms above}};
+  {finite or non-representative training data\\
+   {\color{black!75}no term of its own: acts through training and generalization}};
 \draw[line, dashed] (Ms |- M4.west) -- (M4.west);
 \draw[line] (Ms) -- (Ms |- M3.west);
 \draw[line, dashed] (Ms |- M3.west) -- (Ms |- M4.west);
 
 \end{tikzpicture}%
 \end{lrbox}%
+\typeout{FIGSIZE \the\wd\figbox\space x \the\ht\figbox}
 % crop the page to the picture
 \pdfpagewidth=\dimexpr\wd\figbox+2\figborder\relax
 \pdfpageheight=\dimexpr\ht\figbox+\dp\figbox+2\figborder\relax

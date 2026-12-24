@@ -135,7 +135,7 @@ python make_validation_figure.py --csv case_study_A_results_budget_first100_data
 | §4.1: manufacturers' specifications | `case_study_A_dataset_report.md` §4.1 |
 | §4.1: 4766 cycles, one every 100, 1% / 1.5% of reading | `dataset_consistency.log` |
 
-**Log provenance.** All `pipeline_run.log` and `pipeline_run_budget_*.log` files and the `case_study_A_results_budget_*.csv` files were regenerated on 26 Nov 2026 from the code of release 1.0.0 (Python 3.10.12, pinned `requirements.txt`). The re-run is deterministic: every line of the previous logs and every value of the previous CSVs is reproduced unchanged; the re-run only adds the MC convergence block, the MC mean shift and the CSV column `mc_bias_indep`. The validation figures `zema_lpu_vs_mc_budget_*.pdf` were not regenerated (a regeneration gives the same content). `pipeline_run.log` and
+**Log provenance.** All `pipeline_run.log` and `pipeline_run_budget_*.log` files and the `case_study_A_results_budget_*.csv` files were regenerated on 26 Nov 2026 from the code of release 1.0.0 (Python 3.10.12, pinned `requirements.txt`). The re-run is deterministic: every line of the previous logs and every value of the previous CSVs is reproduced unchanged; the re-run only adds the MC convergence block, the MC mean shift and the CSV column `mc_bias_indep`. Figure 4 (`zema_lpu_vs_mc_budget_first100_datasheet.pdf`) was regenerated on 24 Dec 2026 from the unchanged CSV with the current `make_validation_figure.py` (new layout, same data); the other `zema_lpu_vs_mc*.pdf` files keep the layout of the previous script (a regeneration plots the same data in the new layout). `pipeline_run.log` and
 `case_study_A_results.csv` were first produced in July 2026 with the labels
 `u_A`/`u_B`; the labels were renamed in October 2026 to the paper's notation
 (`u_physical`/`u_training`) and the run was repeated for this release. The
@@ -158,7 +158,7 @@ report from the HDF5 file.
 | File | Role |
 |---|---|
 | [case_study_A_analysis.py](case_study_A_analysis.py) | Core pipeline: downloads/loads the ZeMA dataset, z-scores inputs (with exact GUM propagation through normalization), trains a 10-seed MLP ensemble, computes `u_physical` via both `propagate_lpu()` (analytical LPU) and `propagate_mc()` (Monte Carlo), combines `u_c`, and writes `case_study_A_results.csv`. Also contains `self_test_lpu()`, an implementation-correctness gate independent of the dataset. |
-| [make_validation_figure.py](make_validation_figure.py) | Reads a results CSV and renders the two-panel validation figure (`fig:zema_lpu_vs_mc`): LPU-vs-MC scatter with identity line, and predictions ±k=2 band vs. ground truth with coverage annotated. |
+| [make_validation_figure.py](make_validation_figure.py) | Reads a results CSV and renders the two-panel validation figure (`fig:zema_lpu_vs_mc`): LPU-vs-MC scatter with identity line, and predictions with the ŷ ± 2u_c band vs. the reference value, with coverage annotated and the cycles outside the interval marked. Needs LaTeX (see §3 of the instructions below). |
 | [requirements.txt](requirements.txt) / [requirements-dev.txt](requirements-dev.txt) | Pinned versions used to produce every real result (Python 3.10.12): `zema_emc_annotated==0.7.1`, `torch==2.13.0`, `numpy==1.26.4`, `matplotlib==3.10.9`, `h5py`, `pooch`, plus `pandas`, `seaborn`, `ipykernel` for the notebooks. `requirements-dev.txt` adds `nbconvert` and `playwright`, needed only to re-export the notebooks to PDF. |
 | [case_study_A_report.md](case_study_A_report.md) | Full execution report: every number, decision, and diagnosis behind the results below. This is the primary reference document. |
 | [case_study_A_dataset_report.md](case_study_A_dataset_report.md) | Description of the full HDF5 file (ZeMA DAQ and SmartUp Unit, 24 signals: sensors, units, ranges, uncertainty models, `u/s` ratios, within-window behaviour), a comparison of the declared uncertainties with the manufacturers' specifications of the main sensors (§4.1), and a 22-item consistency check against Dorst et al. 2022, with the dataset issues found (cycle-count typo, axial load below nominal, undocumented ZeMA uncertainties, duplicated SUU uncertainty arrays). |
@@ -372,13 +372,24 @@ python make_validation_figure.py --csv case_study_A_results.csv --out zema_lpu_v
 ```
 
 `--csv` and `--out` default to the original-budget files, so a bare
-invocation reproduces `zema_lpu_vs_mc.pdf`.
+invocation plots the data of `zema_lpu_vs_mc.pdf` (in the current layout).
+
+The first command needs only the CSV in this repository, not the dataset or
+the training run. It prints `3.63%` and `99.6%  (949/953)`. The same CSV and
+the same software versions give a byte-identical PDF.
+
+The text is typeset with LaTeX. A full TeX Live or MacTeX has everything;
+BasicTeX lacks four packages (`rsfs` is needed by the figures of §4):
+
+```bash
+sudo tlmgr install type1cm cm-super helvetic rsfs
+```
 
 ### 4. Rebuild the paper figures
 
 The three schematic figures in `paper_figures/` are standalone TikZ files that
 compile with plain `pdflatex` (a TeX distribution with TikZ, e.g. TeX Live or
-MacTeX) to a tightly cropped one-page PDF:
+MacTeX; for BasicTeX see the packages in §3) to a tightly cropped one-page PDF:
 
 ```bash
 cd paper_figures
